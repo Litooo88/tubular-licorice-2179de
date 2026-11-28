@@ -30,6 +30,10 @@ löpande "konversation".
 
 ## Logg
 
+### 2026-11-28 — Codex — PÅGÅR (produktionstest och versionskontroll i synkkön)
+
+- **Branch:** `codex/p0-case-sync-etag`. OAuth-ansluten ChatGPT läste testkortet och köade ändringen. Produktionsgranskningen får 409 vid ETag-överföring. Arbetar med task-inbox, NEMOB OS-proxy, test och driftverifiering.
+
 ### 2026-11-26 — Codex — KLAR (produktion live, ChatGPT-samtycke återstår)
 
 - **Branch:** PR #184, mergad till main som `bd90146`. Netlify produktion `6b0898afbf6b8d27ae20b303` ready. CARE 12-filerna från #183 finns kvar.

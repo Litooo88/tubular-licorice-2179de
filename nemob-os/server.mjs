@@ -209,14 +209,14 @@ const handleApi = async (req, res, url) => {
     const endpoint = "/case-sync/" + id;
     if (req.method === "GET" && !action) {
       const result = await inboxRequest(endpoint);
-      return json(res, { status: result.status, entry: result.data, version: result.etag });
+      return json(res, { status: result.status, entry: result.data, version: result.data?.reviewVersion || result.etag });
     }
     if (req.method !== "POST" || !action || req.headers["content-type"]?.split(";")[0]?.trim() !== "application/json") {
       return json(res, { status: "invalid" }, 400);
     }
     const body = await readBody(req);
     if (typeof body?.version !== "string" || !body.version || body.version.length > 200) return json(res, { status: "invalid" }, 400);
-    const result = await inboxRequest(endpoint + "/" + action, {}, { etag: body.version });
+    const result = await inboxRequest(endpoint + "/" + action, { reviewVersion: body.version });
     return json(res, { status: result.status === "ok" && !result.data?.ok ? "down" : result.status });
   }
   if (path === "/api/unified/inbox" && req.method === "GET") {
