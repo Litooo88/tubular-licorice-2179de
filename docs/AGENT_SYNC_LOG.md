@@ -30,9 +30,12 @@ löpande "konversation".
 
 ## Logg
 
-### 2026-11-28 — Codex — PÅGÅR (produktionstest och versionskontroll i synkkön)
+### 2026-11-28 — Codex — KLAR (OAuth/MCP och portal verifierade i produktion)
 
-- **Branch:** `codex/p0-case-sync-etag`. OAuth-ansluten ChatGPT läste testkortet och köade ändringen. Produktionsgranskningen får 409 vid ETag-överföring. Arbetar med task-inbox, NEMOB OS-proxy, test och driftverifiering.
+- **Release:** PR #185 mergad som `5a91377`. Netlify `6b0b0a1c3f809c99f81f4dcd` ready. Granskning skickar en explicit köversion i JSON och behåller villkorad skrivning. Task-inbox, NEMOB OS-proxy, API-kontrakt och gatewaytest uppdaterade.
+- **Test:** Full build 211 tester, gateway 24/24, NEMOB OS 87/87, checkout 44 produkter, Callflow typkontroll och syntax godkända. ChatGPT/OAuth publicerade på isolerade testkortet `NEM-BE47-6372-8E25` och läste tillbaka `synced` och `verified`. Portaltexten visades exakt en gång. Intern text, betalning och utskick verifierades separat.
+- **Operativt:** Elva fall kontrollerade mot ärendestore, Gmail och kommunikationsvy. Fyra kundtexter, journalposter och nästa arbetsmoment publicerade och återlästa. Fyra förslag återstår för operatörens granskning enligt säkerhetsreglerna. Tre ärenden saknar säker kortmatchning. Inga kundutskick, betalningsändringar eller nya ärendestatusar.
+- **Lokal drift:** Testinstansen på port 4579 startades om med korrigerad granskningsproxy. Den schemalagda instansen berördes inte.
 
 ### 2026-11-26 — Codex — KLAR (produktion live, ChatGPT-samtycke återstår)
 
