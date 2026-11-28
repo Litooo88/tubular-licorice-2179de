@@ -132,13 +132,18 @@ export default async (request, context) => {
       if (!item) return json({ error: "not_found" }, 404, noStore);
       if (parts.length === 2 && request.method === "GET") {
         return json({ ...syncEntryView(item), changes: item.changes, approvedBy: item.approvedBy || null,
-          baseVersion: item.baseVersion }, 200, { ...noStore, ...etagHeaders(etag) });
+          baseVersion: item.baseVersion, reviewVersion: etag || null }, 200, { ...noStore, ...etagHeaders(etag) });
       }
       const verb = parts[2];
       if (request.method !== "POST" || parts.length !== 3 || !["approve", "retry", "reject"].includes(verb)) {
         return json({ error: "not_found" }, 404, noStore);
       }
-      if (!etag || request.headers.get("if-match") !== etag) return json({ error: "version_conflict" }, 409, noStore);
+      // Edge-svaret kan göra ETag svag och hantera villkorshuvudet före
+      // funktionen. Skicka den exakta postversionen i granskningsanropets body.
+      const suppliedVersion = body?.reviewVersion ?? request.headers.get("if-match");
+      if (!etag || typeof suppliedVersion !== "string" || suppliedVersion.replace(/^W\//, "") !== etag.replace(/^W\//, "")) {
+        return json({ error: "version_conflict" }, 409, noStore);
+      }
       const result = verb === "approve"
         ? await approveSyncEntry(item, etag, by, now)
         : await reviewSyncEntry(item, { operator: by, reject: verb === "reject", now });

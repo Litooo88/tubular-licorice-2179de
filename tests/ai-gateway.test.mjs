@@ -648,15 +648,20 @@ test("kundkortssynk via OAuth och MCP: granskning, atomär skrivning, portal, ar
   assert.deepEqual((await readWithEtag(store, id)).item, seed);
 
   const path = "/api/task-inbox/case-sync/" + pending.syncId;
-  const admin = (route, { method = "GET", etag, token = "test-admin-sync" } = {}) => inbox(new Request("https://x" + route,
-    { method, headers: { "x-admin-token": token, ...(etag ? { "if-match": etag } : {}) } }));
+  const admin = (route, { method = "GET", etag, version, token = "test-admin-sync" } = {}) => inbox(new Request("https://x" + route,
+    { method, headers: { "x-admin-token": token, ...(etag ? { "if-match": etag } : {}),
+      ...(version === undefined ? {} : { "Content-Type": "application/json" }) },
+    body: version === undefined ? undefined : JSON.stringify({ reviewVersion: version }) }));
   const inboxBody = await (await admin("/api/task-inbox?sync=0")).json();
   assert.ok(inboxBody.items.some((row) => row.id === pending.syncId && row.syncState === "pending"));
   assert.equal((await admin(path, { token: "" })).status, 401);
   const review = await admin(path);
-  assert.equal((await review.json()).changes.customerUpdate, draft.customerUpdate);
-  assert.equal((await admin(path + "/approve", { method: "POST", etag: "stale" })).status, 409);
-  assert.equal((await admin(path + "/approve", { method: "POST", etag: review.headers.get("etag") })).status, 200);
+  const entry = await review.json();
+  assert.equal(entry.changes.customerUpdate, draft.customerUpdate);
+  assert.equal(entry.reviewVersion, review.headers.get("etag"));
+  assert.equal((await admin(path + "/approve", { method: "POST" })).status, 409);
+  assert.equal((await admin(path + "/approve", { method: "POST", version: "stale" })).status, 409);
+  assert.equal((await admin(path + "/approve", { method: "POST", version: entry.reviewVersion })).status, 200);
   assert.deepEqual((await readWithEtag(store, id)).item, seed);
 
   const results = await Promise.all([send("sync_customer_case", draft), send("sync_customer_case", draft)]);
@@ -686,7 +691,7 @@ test("kundkortssynk via OAuth och MCP: granskning, atomär skrivning, portal, ar
   assert.equal((await send("get_case_details", { id })).nextAction, draft.nextAction);
   const stalePath = "/api/task-inbox/case-sync/" + stale.syncId;
   const staleReview = await admin(stalePath);
-  assert.equal((await admin(stalePath + "/reject", { method: "POST", etag: staleReview.headers.get("etag") })).status, 200);
+  assert.equal((await admin(stalePath + "/reject", { method: "POST", etag: "W/" + staleReview.headers.get("etag") })).status, 200);
 
   const latest = await send("get_case_details", { id });
   const retry = { id, version: latest.version, idempotencyKey: "isolated-failure", nextAction: "Kontrollera resultatet" };
