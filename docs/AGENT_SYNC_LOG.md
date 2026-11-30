@@ -113,6 +113,17 @@ löpande "konversation".
 
 <!-- Nyaste posten överst. Lägg nya poster direkt under denna rad. -->
 
+### 2026-11-30 — Claude Code — KLAR (Testsamtal: Sebastians eget nummer direkt till Nova)
+
+- **Branch:** `ccr-5253a4c8-i1uwzt` (PR mot main, mergas av Claude på Sebastians order).
+- **Gjorde:** `voice-simple.mjs`: ringer uppringaren från samma nummer som växeln skulle koppla till
+  (`VOICE_PRIMARY_NUMBER`/`VOICE_SEBASTIAN_PHONE`/nödnumret) och `VOICE_AGENT_SIP` finns, kopplas
+  samtalet direkt till röstassistenten även under telefontid. Tidigare ringde växeln hans egen
+  upptagna mobil och samtalet dog i operatörens mobilsvar. Övriga uppringare och kedjan utan
+  assistent är oförändrade. Loggrad `voice_simple_owner_test_call`.
+- **Tester:** nytt fall i `tests/voice-simple.test.mjs` (16/16), full build grön,
+  verify:checkout-products OK, callflow check OK.
+
 ### 2026-11-12 — Claude Code — KLAR (NEMOB OS 2.0: uppgiftsinkorg `/api/task-inbox` – backend; PR #179 godkänd av Sebastian 2026-11-13 och mergad)
 
 - **Branch:** `feat/task-inbox`, bas `origin/main` 44b5800, egen worktree. `nemob-os/**` rörs inte.
