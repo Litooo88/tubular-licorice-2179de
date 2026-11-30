@@ -278,6 +278,16 @@ export default async (request, context) => {
     return json({ hangup: "reject", reason: "voice_primary_not_configured" });
   }
 
+  // Testsamtal från Sebastian själv (2026-11-30): ringer han 010-numret från
+  // den mobil vi annars skulle koppla till är den upptagen och samtalet dör i
+  // operatörens mobilsvar. Koppla då direkt till röstassistenten, så att han
+  // kan provringa Nova när som helst på dygnet. Övriga uppringare påverkas inte.
+  const digits = (value) => String(value || "").replace(/\D/g, "").replace(/^00/, "").replace(/^0/, "46");
+  if (agentSip && caller && digits(caller) === digits(sebastian)) {
+    console.log("voice_simple_owner_test_call", { route: "agent_direct" });
+    return json(voicemailOrAgent());
+  }
+
   const action = {
     connect: sebastian,
     timeout,
