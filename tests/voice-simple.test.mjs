@@ -220,3 +220,24 @@ test("outside office hours the voice agent answers first; closed-play is the old
     assert.match(closed.next, /voice-simple\?step=beep&caller=%2B46700000000$/);
   });
 });
+
+test("testsamtal: Sebastians eget nummer kopplas direkt till röstassistenten under telefontid", async () => {
+  const own = (from) => new Request("https://www.example.test/.netlify/functions/voice-simple", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: `direction=incoming&callid=test-call&from=${encodeURIComponent(from)}&to=%2B46100000000`,
+  });
+  await withEnv({ VOICE_PRIMARY_NUMBER: "+46700000001", VOICE_AGENT_SIP: "sip:agent@example.test", VOICE_TEST_NOW: OPEN_NOW }, async () => {
+    for (const from of ["+46700000001", "0700000001"]) {
+      const action = await (await voiceSimple(own(from))).json();
+      assert.equal(action.connect, "sip:agent@example.test", from);
+      assert.match(action.next, /step=voicemail-play/);
+    }
+    // Andra uppringare ringer Sebastian först, som förut.
+    assert.equal((await (await voiceSimple(request())).json()).connect, "+46700000001");
+  });
+  // Utan assistent konfigurerad ändras ingenting.
+  await withEnv({ VOICE_PRIMARY_NUMBER: "+46700000001", VOICE_TEST_NOW: OPEN_NOW }, async () => {
+    assert.equal((await (await voiceSimple(own("+46700000001"))).json()).connect, "+46700000001");
+  });
+});
